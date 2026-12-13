@@ -14,7 +14,13 @@ type Query = Record<string, string | number | boolean | string[] | undefined>;
 
 const TOKEN_KEY = "saaradhi_access_token";
 export const tokenStore = {
-  get: () => (typeof window === "undefined" ? null : window.localStorage.getItem(TOKEN_KEY)),
+  get: () => {
+    try {
+      return typeof window === "undefined" ? null : window.localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  },
   set: (t: string | null) => {
     if (typeof window === "undefined") return;
     if (t) window.localStorage.setItem(TOKEN_KEY, t);

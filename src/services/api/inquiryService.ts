@@ -1,13 +1,8 @@
+import { authService } from "./authService";
 import { USE_MOCK } from "@/constants/config";
 import type { Inquiry, InquiryStatus, NewInquiryPayload } from "@/types";
 import { tempId } from "@/utils/format";
-import {
-  mockBuses,
-  mockConversations,
-  mockCustomer,
-  mockInquiries,
-  mockMessages,
-} from "../mock/data";
+import { mockBuses, mockConversations, mockInquiries, mockMessages } from "../mock/data";
 import { apiClient, mockDelay } from "./client";
 
 export const inquiryService = {
@@ -22,19 +17,22 @@ export const inquiryService = {
   /** Creates the inquiry and its conversation; returns both ids. */
   create: async (p: NewInquiryPayload): Promise<Inquiry> => {
     if (!USE_MOCK) return apiClient.post("/inquiries", p);
+    const customer = await authService.getCurrentUser();
+    if (!customer || customer.role !== "customer")
+      throw new Error("Log in as a customer to send an inquiry.");
     const bus = mockBuses.find((b) => b.id === p.bus_id);
     if (!bus) throw new Error("Bus not found");
     const now = new Date().toISOString();
     const inquiry: Inquiry = {
       ...p,
       id: tempId("inq"),
-      customer_id: mockCustomer.id,
+      customer_id: customer.id,
       operator_id: bus.operator_id,
       status: "new",
       created_at: now,
     };
     const existing = mockConversations.find(
-      (c) => c.bus_id === bus.id && c.customer_id === mockCustomer.id,
+      (c) => c.bus_id === bus.id && c.customer_id === customer.id,
     );
     const convId = existing?.id ?? tempId("conv");
     inquiry.conversation_id = convId;
@@ -42,7 +40,7 @@ export const inquiryService = {
     mockMessages.push({
       id: tempId("msg"),
       conversation_id: convId,
-      sender_id: mockCustomer.id,
+      sender_id: customer.id,
       sender_role: "customer",
       kind: "text",
       body,
@@ -56,7 +54,7 @@ export const inquiryService = {
     } else
       mockConversations.unshift({
         id: convId,
-        customer_id: mockCustomer.id,
+        customer_id: customer.id,
         operator_id: bus.operator_id,
         bus_id: bus.id,
         inquiry_id: inquiry.id,

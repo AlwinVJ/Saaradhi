@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   catalogQuery,
   conversationsQuery,
@@ -14,10 +14,13 @@ export const Route = createFileRoute("/operator/messages")({
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData(catalogQuery);
-    const c = await context.queryClient.ensureQueryData(conversationsQuery("operator", "op-1"));
+    const c = await context.queryClient.ensureQueryData(
+      conversationsQuery("operator", context.user.operator_id),
+    );
     await context.queryClient.ensureQueryData(
       conversationBusesQuery([...new Set(c.map((x) => x.bus_id))]),
     );
+    if (deps.c && !c.some((x) => x.id === deps.c)) throw notFound();
     if (deps.c) await context.queryClient.ensureQueryData(messagesQuery(deps.c));
   },
   ...boundaries,
@@ -27,5 +30,6 @@ export const Route = createFileRoute("/operator/messages")({
 });
 function Messages() {
   const { c } = Route.useSearch();
-  return <ChatWorkspace role="operator" ownerId="op-1" activeId={c} />;
+  const { user } = Route.useRouteContext();
+  return <ChatWorkspace role="operator" ownerId={user.operator_id} activeId={c} />;
 }

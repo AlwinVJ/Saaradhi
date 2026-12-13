@@ -7,7 +7,7 @@ export const Route = createFileRoute("/operator/buses/$busId/edit")({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(catalogQuery);
     const bus = await context.queryClient.ensureQueryData(busQuery(params.busId));
-    if (!bus || bus.operator_id !== "op-1") throw notFound();
+    if (!bus || bus.operator_id !== context.user.operator_id) throw notFound();
     return bus;
   },
   ...boundaries,

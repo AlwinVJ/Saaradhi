@@ -28,6 +28,8 @@ export const operatorQuery = (id: string) =>
       buses: await busService.byOperator(id),
     }),
   });
+export const customerProfileQuery = (id: string) =>
+  queryOptions({ queryKey: ["customer", "profile", id], queryFn: () => authService.me() });
 export const customerQuery = queryOptions({
   queryKey: ["customer"],
   queryFn: async () => {
@@ -73,6 +75,6 @@ export function pageHead(
   };
 }
 // Participant display names stay in the mock layer until conversation responses include them.
-export { customerName } from "@/services/mock/data";
+export { customerName } from "@/services/mock/authStore";
 export const conversationBusesQuery = (ids: string[]) =>
   queryOptions({ queryKey: ["conversation-buses", ids], queryFn: () => busService.getMany(ids) });

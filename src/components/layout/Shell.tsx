@@ -1,17 +1,38 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { BusFront, ArrowUpRight, Menu, X, Heart, MessageCircle, UserRound } from "lucide-react";
+import { Link, useNavigate, useLocation } from "@tanstack/react-router";
+import { BusFront, Menu, X, MessageCircle, UserRound, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { useSession } from "@/hooks/useSession";
+import { useAuth } from "@/auth/AuthContext";
+import {
+  ROLE_NAV,
+  PUBLIC_NAV,
+  ACCOUNT_NAV,
+  ROLE_MESSAGES,
+  ROLE_LOGIN,
+  ROLE_REGISTER,
+  ROLES,
+  ROLE_LABEL,
+} from "@/auth/roleConfig";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+
 export function Header() {
   const [open, setOpen] = useState(false);
-  const { setRole } = useSession();
+  const auth = useAuth();
+  const navigate = useNavigate();
   const location = useLocation();
+  const nav = auth.role ? ROLE_NAV[auth.role] : PUBLIC_NAV;
   return (
     <header className="border-b border-border bg-card">
-      <div className="container-page flex h-20 items-center justify-between gap-5">
+      <div className="container-page flex h-20 items-center justify-between gap-3">
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <BusFront className="size-6" />
           </span>
           <span className="text-xl font-bold">
@@ -21,39 +42,56 @@ export function Header() {
             </span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 text-sm font-semibold lg:flex">
-          <Link to="/buses" activeProps={{ className: "text-primary" }}>
-            Find a bus
-          </Link>
-          <Link to="/operators" activeProps={{ className: "text-primary" }}>
-            Our operators
-          </Link>
-          <Link to="/customer/saved-buses" className="flex gap-2">
-            <Heart className="size-4" />
-            Saved buses
-          </Link>
+        <nav className="hidden items-center gap-6 text-sm font-semibold lg:flex">
+          {nav.map((item) => (
+            <Link key={item.to} to={item.to} activeProps={{ className: "text-primary" }}>
+              {item.label}
+            </Link>
+          ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" asChild aria-label="Messages">
-            <Link to="/messages">
-              <MessageCircle />
-            </Link>
-          </Button>
-          <Button variant="ghost" size="icon" asChild aria-label="My account">
-            <Link to="/customer/profile">
-              <UserRound />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="hidden border-primary text-primary sm:inline-flex"
-          >
-            <Link to="/operator/dashboard" onClick={() => setRole("operator")}>
-              List your bus
-              <ArrowUpRight />
-            </Link>
-          </Button>
+        <div className="flex items-center gap-1">
+          {auth.status === "ready" &&
+            (auth.role ? (
+              <>
+                <Button variant="ghost" size="icon" asChild aria-label="Messages">
+                  <Link to={ROLE_MESSAGES[auth.role]}>
+                    <MessageCircle />
+                  </Link>
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="My account">
+                      <UserRound />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>{auth.user?.full_name}</DropdownMenuLabel>
+                    {ACCOUNT_NAV[auth.role].map((item) => (
+                      <DropdownMenuItem key={item.to} asChild>
+                        <Link to={item.to}>{item.label}</Link>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onSelect={async () => {
+                        await auth.logout();
+                        await navigate({ to: "/", replace: true });
+                      }}
+                    >
+                      <LogOut />
+                      Log out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <>
+                <AuthChoice label="Login" />
+                <span className="hidden sm:inline-flex">
+                  <AuthChoice label="Register" register />
+                </span>
+              </>
+            ))}
           <Button
             variant="ghost"
             size="icon"
@@ -71,18 +109,40 @@ export function Header() {
           className="container-page flex flex-col gap-4 border-t py-5 text-sm"
           onClick={() => setOpen(false)}
         >
-          <Link to="/buses">Find a bus</Link>
-          <Link to="/operators">Our operators</Link>
-          <Link to="/customer/saved-buses">Saved buses</Link>
-          <Link to="/operator/dashboard" onClick={() => setRole("operator")}>
-            List your bus
-          </Link>
+          {nav.map((item) => (
+            <Link key={item.to} to={item.to}>
+              {item.label}
+            </Link>
+          ))}
+          {!auth.role &&
+            ROLES.map((role) => (
+              <Link key={role} to={ROLE_REGISTER[role]}>
+                Register as {ROLE_LABEL[role]}
+              </Link>
+            ))}
         </nav>
       )}
     </header>
   );
 }
+function AuthChoice({ label, register = false }: { label: string; register?: boolean }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant={register ? "outline" : "ghost"}>{label}</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {ROLES.map((role) => (
+          <DropdownMenuItem key={role} asChild>
+            <Link to={register ? ROLE_REGISTER[role] : ROLE_LOGIN[role]}>{ROLE_LABEL[role]}</Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 export function Footer() {
+  const { role } = useAuth();
   return (
     <footer className="mt-16 bg-primary py-12 text-primary-foreground">
       <div className="container-page grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
@@ -103,16 +163,16 @@ export function Footer() {
           <div className="flex flex-col gap-3 text-sm opacity-80">
             <Link to="/buses">Find tourist buses</Link>
             <Link to="/operators">Meet our operators</Link>
-            <Link to="/customer/saved-buses">Your saved buses</Link>
-            <Link to="/messages">Messages</Link>
+            {role !== "operator" && <Link to="/customer/saved-buses">Your saved buses</Link>}
+            {role && <Link to={ROLE_MESSAGES[role]}>Messages</Link>}
           </div>
         </div>
         <div>
           <p className="mb-5 font-semibold">For operators</p>
           <div className="flex flex-col gap-3 text-sm opacity-80">
-            <Link to="/operator/dashboard">Operator dashboard</Link>
-            <Link to="/operator/buses/new">List your bus</Link>
-            <Link to="/operator/availability">Manage availability</Link>
+            {role !== "customer" && <Link to="/operator/dashboard">Operator dashboard</Link>}
+            {role !== "customer" && <Link to="/operator/buses/new">List your bus</Link>}
+            {role !== "customer" && <Link to="/operator/availability">Manage availability</Link>}
           </div>
           <p className="mt-5 text-xs opacity-60">Demo marketplace · No payments collected</p>
         </div>

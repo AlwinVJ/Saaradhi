@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { AVAILABILITY_META } from "@/constants";
 import type { AvailabilityStatus } from "@/types";
 export const Route = createFileRoute("/operator/availability")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(portalQuery("op-1")),
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(portalQuery(context.user.operator_id)),
   ...boundaries,
   head: () =>
     pageHead(
@@ -20,7 +21,8 @@ export const Route = createFileRoute("/operator/availability")({
   component: Availability,
 });
 function Availability() {
-  const { data } = useSuspenseQuery(portalQuery("op-1"));
+  const { user } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(portalQuery(user.operator_id));
   const [id, setId] = useState(data.buses[0]?.id ?? "");
   const [dates, setDates] = useState<string[]>([]);
   const [status, setStatus] = useState<AvailabilityStatus>("available");

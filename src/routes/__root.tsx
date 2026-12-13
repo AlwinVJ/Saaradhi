@@ -11,7 +11,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { SessionProvider } from "@/hooks/useSession";
+import { AuthProvider } from "@/auth/AuthProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { Header, Footer } from "@/components/layout/Shell";
 import { Suspense } from "react";
@@ -137,7 +137,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SessionProvider>
+      <AuthProvider>
         <Header />
         <Suspense
           fallback={
@@ -152,7 +152,7 @@ function RootComponent() {
         </Suspense>
         <Footer />
         <Toaster richColors position="top-center" />
-      </SessionProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

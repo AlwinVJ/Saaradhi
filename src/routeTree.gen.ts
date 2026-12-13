@@ -17,6 +17,8 @@ import { Route as BusesBusIdRouteImport } from './routes/buses.$busId'
 import { Route as CustomerInquiriesRouteImport } from './routes/customer.inquiries'
 import { Route as CustomerProfileRouteImport } from './routes/customer.profile'
 import { Route as CustomerSavedBusesRouteImport } from './routes/customer.saved-buses'
+import { Route as LoginCustomerRouteImport } from './routes/login.customer'
+import { Route as LoginOperatorRouteImport } from './routes/login.operator'
 import { Route as MessagesIndexRouteImport } from './routes/messages.index'
 import { Route as MessagesConversationIdRouteImport } from './routes/messages.$conversationId'
 import { Route as OperatorAvailabilityRouteImport } from './routes/operator.availability'
@@ -25,6 +27,8 @@ import { Route as OperatorInquiriesRouteImport } from './routes/operator.inquiri
 import { Route as OperatorMessagesRouteImport } from './routes/operator.messages'
 import { Route as OperatorsIndexRouteImport } from './routes/operators.index'
 import { Route as OperatorsOperatorIdRouteImport } from './routes/operators.$operatorId'
+import { Route as RegisterCustomerRouteImport } from './routes/register.customer'
+import { Route as RegisterOperatorRouteImport } from './routes/register.operator'
 import { Route as OperatorBusesIndexRouteImport } from './routes/operator.buses.index'
 import { Route as OperatorBusesNewRouteImport } from './routes/operator.buses.new'
 import { Route as OperatorBusesBusIdEditRouteImport } from './routes/operator.buses.$busId.edit'
@@ -69,6 +73,16 @@ const CustomerSavedBusesRoute = CustomerSavedBusesRouteImport.update({
   path: '/saved-buses',
   getParentRoute: () => CustomerRoute,
 } as any)
+const LoginCustomerRoute = LoginCustomerRouteImport.update({
+  id: '/login/customer',
+  path: '/login/customer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginOperatorRoute = LoginOperatorRouteImport.update({
+  id: '/login/operator',
+  path: '/login/operator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesIndexRoute = MessagesIndexRouteImport.update({
   id: '/messages/',
   path: '/messages/',
@@ -109,6 +123,16 @@ const OperatorsOperatorIdRoute = OperatorsOperatorIdRouteImport.update({
   path: '/operators/$operatorId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterCustomerRoute = RegisterCustomerRouteImport.update({
+  id: '/register/customer',
+  path: '/register/customer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterOperatorRoute = RegisterOperatorRouteImport.update({
+  id: '/register/operator',
+  path: '/register/operator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OperatorBusesIndexRoute = OperatorBusesIndexRouteImport.update({
   id: '/buses/',
   path: '/buses/',
@@ -133,12 +157,16 @@ export interface FileRoutesByFullPath {
   '/customer/inquiries': typeof CustomerInquiriesRoute
   '/customer/profile': typeof CustomerProfileRoute
   '/customer/saved-buses': typeof CustomerSavedBusesRoute
+  '/login/customer': typeof LoginCustomerRoute
+  '/login/operator': typeof LoginOperatorRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/operator/availability': typeof OperatorAvailabilityRoute
   '/operator/dashboard': typeof OperatorDashboardRoute
   '/operator/inquiries': typeof OperatorInquiriesRoute
   '/operator/messages': typeof OperatorMessagesRoute
   '/operators/$operatorId': typeof OperatorsOperatorIdRoute
+  '/register/customer': typeof RegisterCustomerRoute
+  '/register/operator': typeof RegisterOperatorRoute
   '/buses/': typeof BusesIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/operators/': typeof OperatorsIndexRoute
@@ -154,12 +182,16 @@ export interface FileRoutesByTo {
   '/customer/inquiries': typeof CustomerInquiriesRoute
   '/customer/profile': typeof CustomerProfileRoute
   '/customer/saved-buses': typeof CustomerSavedBusesRoute
+  '/login/customer': typeof LoginCustomerRoute
+  '/login/operator': typeof LoginOperatorRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/operator/availability': typeof OperatorAvailabilityRoute
   '/operator/dashboard': typeof OperatorDashboardRoute
   '/operator/inquiries': typeof OperatorInquiriesRoute
   '/operator/messages': typeof OperatorMessagesRoute
   '/operators/$operatorId': typeof OperatorsOperatorIdRoute
+  '/register/customer': typeof RegisterCustomerRoute
+  '/register/operator': typeof RegisterOperatorRoute
   '/buses': typeof BusesIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/operators': typeof OperatorsIndexRoute
@@ -176,12 +208,16 @@ export interface FileRoutesById {
   '/customer/inquiries': typeof CustomerInquiriesRoute
   '/customer/profile': typeof CustomerProfileRoute
   '/customer/saved-buses': typeof CustomerSavedBusesRoute
+  '/login/customer': typeof LoginCustomerRoute
+  '/login/operator': typeof LoginOperatorRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/operator/availability': typeof OperatorAvailabilityRoute
   '/operator/dashboard': typeof OperatorDashboardRoute
   '/operator/inquiries': typeof OperatorInquiriesRoute
   '/operator/messages': typeof OperatorMessagesRoute
   '/operators/$operatorId': typeof OperatorsOperatorIdRoute
+  '/register/customer': typeof RegisterCustomerRoute
+  '/register/operator': typeof RegisterOperatorRoute
   '/buses/': typeof BusesIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/operators/': typeof OperatorsIndexRoute
@@ -199,12 +235,16 @@ export interface FileRouteTypes {
     | '/customer/inquiries'
     | '/customer/profile'
     | '/customer/saved-buses'
+    | '/login/customer'
+    | '/login/operator'
     | '/messages/$conversationId'
     | '/operator/availability'
     | '/operator/dashboard'
     | '/operator/inquiries'
     | '/operator/messages'
     | '/operators/$operatorId'
+    | '/register/customer'
+    | '/register/operator'
     | '/buses/'
     | '/messages/'
     | '/operators/'
@@ -220,12 +260,16 @@ export interface FileRouteTypes {
     | '/customer/inquiries'
     | '/customer/profile'
     | '/customer/saved-buses'
+    | '/login/customer'
+    | '/login/operator'
     | '/messages/$conversationId'
     | '/operator/availability'
     | '/operator/dashboard'
     | '/operator/inquiries'
     | '/operator/messages'
     | '/operators/$operatorId'
+    | '/register/customer'
+    | '/register/operator'
     | '/buses'
     | '/messages'
     | '/operators'
@@ -241,12 +285,16 @@ export interface FileRouteTypes {
     | '/customer/inquiries'
     | '/customer/profile'
     | '/customer/saved-buses'
+    | '/login/customer'
+    | '/login/operator'
     | '/messages/$conversationId'
     | '/operator/availability'
     | '/operator/dashboard'
     | '/operator/inquiries'
     | '/operator/messages'
     | '/operators/$operatorId'
+    | '/register/customer'
+    | '/register/operator'
     | '/buses/'
     | '/messages/'
     | '/operators/'
@@ -260,8 +308,12 @@ export interface RootRouteChildren {
   CustomerRoute: typeof CustomerRouteWithChildren
   OperatorRoute: typeof OperatorRouteWithChildren
   BusesBusIdRoute: typeof BusesBusIdRoute
+  LoginCustomerRoute: typeof LoginCustomerRoute
+  LoginOperatorRoute: typeof LoginOperatorRoute
   MessagesConversationIdRoute: typeof MessagesConversationIdRoute
   OperatorsOperatorIdRoute: typeof OperatorsOperatorIdRoute
+  RegisterCustomerRoute: typeof RegisterCustomerRoute
+  RegisterOperatorRoute: typeof RegisterOperatorRoute
   BusesIndexRoute: typeof BusesIndexRoute
   MessagesIndexRoute: typeof MessagesIndexRoute
   OperatorsIndexRoute: typeof OperatorsIndexRoute
@@ -325,6 +377,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomerSavedBusesRouteImport
       parentRoute: typeof CustomerRoute
     }
+    '/login/customer': {
+      id: '/login/customer'
+      path: '/login/customer'
+      fullPath: '/login/customer'
+      preLoaderRoute: typeof LoginCustomerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login/operator': {
+      id: '/login/operator'
+      path: '/login/operator'
+      fullPath: '/login/operator'
+      preLoaderRoute: typeof LoginOperatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages/': {
       id: '/messages/'
       path: '/messages'
@@ -379,6 +445,20 @@ declare module '@tanstack/react-router' {
       path: '/operators/$operatorId'
       fullPath: '/operators/$operatorId'
       preLoaderRoute: typeof OperatorsOperatorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register/customer': {
+      id: '/register/customer'
+      path: '/register/customer'
+      fullPath: '/register/customer'
+      preLoaderRoute: typeof RegisterCustomerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register/operator': {
+      id: '/register/operator'
+      path: '/register/operator'
+      fullPath: '/register/operator'
+      preLoaderRoute: typeof RegisterOperatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/operator/buses/': {
@@ -450,8 +530,12 @@ const rootRouteChildren: RootRouteChildren = {
   CustomerRoute: CustomerRouteWithChildren,
   OperatorRoute: OperatorRouteWithChildren,
   BusesBusIdRoute: BusesBusIdRoute,
+  LoginCustomerRoute: LoginCustomerRoute,
+  LoginOperatorRoute: LoginOperatorRoute,
   MessagesConversationIdRoute: MessagesConversationIdRoute,
   OperatorsOperatorIdRoute: OperatorsOperatorIdRoute,
+  RegisterCustomerRoute: RegisterCustomerRoute,
+  RegisterOperatorRoute: RegisterOperatorRoute,
   BusesIndexRoute: BusesIndexRoute,
   MessagesIndexRoute: MessagesIndexRoute,
   OperatorsIndexRoute: OperatorsIndexRoute,

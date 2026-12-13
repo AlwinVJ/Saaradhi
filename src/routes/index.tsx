@@ -12,7 +12,7 @@ import {
   Compass,
   Users,
 } from "lucide-react";
-import { catalogQuery, customerQuery, pageHead } from "@/lib/marketplace";
+import { catalogQuery, pageHead } from "@/lib/marketplace";
 import { boundaries } from "@/components/common/States";
 import { SearchForm } from "@/components/search/SearchForm";
 import { BusCard } from "@/components/buses/BusCard";
@@ -28,7 +28,6 @@ export const Route = createFileRoute("/")({
       "Saaradhi | The Right Ride for Every Journey.",
     ),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(customerQuery);
     return context.queryClient.ensureQueryData(catalogQuery);
   },
   ...boundaries,

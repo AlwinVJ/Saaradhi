@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   catalogQuery,
   conversationsQuery,
@@ -8,12 +8,16 @@ import {
 } from "@/lib/marketplace";
 import { boundaries } from "@/components/common/States";
 import { ChatWorkspace } from "@/components/chat/ChatWorkspace";
-import { RoleGate } from "@/components/common/RoleGate";
+import { requireRole } from "@/auth/guards";
 export const Route = createFileRoute("/messages/$conversationId")({
   ssr: false,
+  beforeLoad: () => requireRole("customer"),
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(catalogQuery);
-    const c = await context.queryClient.ensureQueryData(conversationsQuery("customer", "cus-1"));
+    const c = await context.queryClient.ensureQueryData(
+      conversationsQuery("customer", context.user.id),
+    );
+    if (!c.some((x) => x.id === params.conversationId)) throw notFound();
     await Promise.all([
       context.queryClient.ensureQueryData(
         conversationBusesQuery([...new Set(c.map((x) => x.bus_id))]),
@@ -28,9 +32,6 @@ export const Route = createFileRoute("/messages/$conversationId")({
 });
 function Page() {
   const { conversationId } = Route.useParams();
-  return (
-    <RoleGate role="customer">
-      <ChatWorkspace role="customer" ownerId="cus-1" activeId={conversationId} />
-    </RoleGate>
-  );
+  const { user } = Route.useRouteContext();
+  return <ChatWorkspace role="customer" ownerId={user.id} activeId={conversationId} />;
 }

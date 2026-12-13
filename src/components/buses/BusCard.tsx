@@ -1,26 +1,46 @@
-import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/auth/AuthContext";
+import { Link, useNavigate, ClientOnly } from "@tanstack/react-router";
 import { Heart, MapPin, Users, Star, ArrowUpRight, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/constants";
 import { formatINR } from "@/utils/format";
 import { AmenityIcon } from "@/components/common/AmenityIcon";
 import { authService } from "@/services/api/authService";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { customerQuery } from "@/lib/marketplace";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { customerProfileQuery } from "@/lib/marketplace";
 import { toast } from "sonner";
 import type { Bus, Operator } from "@/types";
 export function SaveButton({ busId }: { busId: string }) {
-  const { data } = useSuspenseQuery(customerQuery);
+  return (
+    <ClientOnly fallback={<span className="block size-9" />}>
+      <CustomerSaveButton busId={busId} />
+    </ClientOnly>
+  );
+}
+function CustomerSaveButton({ busId }: { busId: string }) {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const profileQuery = customerProfileQuery(auth.user?.id ?? "guest");
+  const { data } = useQuery({ ...profileQuery, enabled: auth.hasRole("customer") });
   const query = useQueryClient();
-  const saved = data.profile.saved_bus_ids.includes(busId);
+  const saved = data?.saved_bus_ids.includes(busId) ?? false;
+  if (auth.hasRole("operator")) return null;
   return (
     <Button
+      disabled={auth.status === "loading"}
       variant="secondary"
       size="icon"
       className="size-9 rounded-full bg-card/95 shadow-sm"
       aria-label={saved ? "Unsave bus" : "Save bus"}
       onClick={async () => {
-        await authService.toggleSavedBus(busId);
+        if (!auth.hasRole("customer")) {
+          await navigate({ to: "/login/customer" });
+          return;
+        }
+        const savedIds = await authService.toggleSavedBus(busId);
+        query.setQueryData(profileQuery.queryKey, (profile) =>
+          profile ? { ...profile, saved_bus_ids: savedIds } : profile,
+        );
         await query.invalidateQueries({ queryKey: ["customer"] });
         toast.success(saved ? "Bus removed from saved" : "Bus saved");
       }}

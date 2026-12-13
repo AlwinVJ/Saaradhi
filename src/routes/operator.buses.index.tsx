@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { formatINR } from "@/utils/format";
 export const Route = createFileRoute("/operator/buses/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(portalQuery("op-1")),
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(portalQuery(context.user.operator_id)),
   ...boundaries,
   head: () => pageHead("My fleet", "Add, edit and manage your tourist bus listings."),
   component: Fleet,
 });
 function Fleet() {
-  const { data } = useSuspenseQuery(portalQuery("op-1"));
+  const { user } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(portalQuery(user.operator_id));
   const q = useQueryClient();
   return (
     <>

@@ -1,46 +1,122 @@
+import {
+  customerRegisterSchema,
+  operatorRegisterSchema,
+  loginSchema,
+  customerProfileSchema,
+} from "@/auth/authSchemas";
 import { USE_MOCK } from "@/constants/config";
-import type { Customer, UserRole } from "@/types";
-import { CURRENT_OPERATOR_ID, mockCustomer } from "../mock/data";
-import { apiClient, mockDelay, tokenStore } from "./client";
+import {
+  AuthError,
+  type AuthResponse,
+  type AuthRole,
+  type AuthUser,
+  type CustomerRegisterRequest,
+  type CustomerUser,
+  type LoginRequest,
+  type OperatorRegisterRequest,
+  type OperatorUser,
+} from "@/auth/authTypes";
+import type { Customer } from "@/types";
+import { mockAuthStore } from "../mock/authStore";
+import { ApiError, apiClient, mockDelay, tokenStore } from "./client";
 
-export interface Session {
-  role: UserRole;
-  user_id: string;
-  operator_id?: string;
+const GUEST: Customer = {
+  id: "guest",
+  role: "customer",
+  full_name: "Guest",
+  email: "",
+  phone: "",
+  created_at: "",
+  saved_bus_ids: [],
+};
+
+/** POSTs to a FastAPI auth endpoint, stores the bearer token and returns the user. */
+async function authRequest<U extends AuthUser>(path: string, body: unknown): Promise<U> {
+  try {
+    const res = await apiClient.post<AuthResponse<U>>(path, body);
+    tokenStore.set(res.access_token);
+    return res.user;
+  } catch (err) {
+    if (err instanceof ApiError) {
+      if (err.status === 401)
+        throw new AuthError("invalid_credentials", "Incorrect email or password.");
+      if (err.status === 403)
+        throw new AuthError("wrong_role", "This account cannot sign in here. Try the other login.");
+      if (err.status === 409)
+        throw new AuthError("email_taken", "An account with this email already exists.");
+    }
+    throw new AuthError("unknown", "We could not reach the server. Please try again.");
+  }
+}
+async function mockSignIn<U extends AuthUser>(user: Promise<U>): Promise<U> {
+  const signedIn = await user;
+  mockAuthStore.setSession(signedIn.id);
+  return mockDelay(signedIn);
 }
 
 export const authService = {
-  /** POST /auth/login (OAuth2 password flow) once FastAPI exists. */
-  login: async (email: string, password: string): Promise<Session> => {
-    if (!USE_MOCK) {
-      const res = await apiClient.post<{ access_token: string; session: Session }>("/auth/login", {
-        email,
-        password,
-      });
-      tokenStore.set(res.access_token);
-      return res.session;
-    }
-    return mockDelay({ role: "customer", user_id: mockCustomer.id });
+  registerCustomer: async (req: CustomerRegisterRequest): Promise<CustomerUser> => {
+    const data = customerRegisterSchema.parse({ ...req, confirm_password: req.password });
+    return USE_MOCK
+      ? mockAuthStore.createCustomer(data)
+      : authRequest("/auth/customers/register", data);
   },
-  logout: () => tokenStore.set(null),
-  me: (): Promise<Customer> => (USE_MOCK ? mockDelay(mockCustomer, 0) : apiClient.get("/auth/me")),
+  registerOperator: async (req: OperatorRegisterRequest): Promise<OperatorUser> => {
+    const data = operatorRegisterSchema.parse({ ...req, confirm_password: req.password });
+    return USE_MOCK
+      ? mockAuthStore.createOperator(data)
+      : authRequest("/auth/operators/register", data);
+  },
+  loginCustomer: async (req: LoginRequest): Promise<AuthUser> => {
+    const data = loginSchema.parse(req);
+    return USE_MOCK
+      ? mockSignIn(mockAuthStore.login("customer", data))
+      : authRequest("/auth/customers/login", data);
+  },
+  loginOperator: async (req: LoginRequest): Promise<AuthUser> => {
+    const data = loginSchema.parse(req);
+    return USE_MOCK
+      ? mockSignIn(mockAuthStore.login("operator", data))
+      : authRequest("/auth/operators/login", data);
+  },
+  logout: async (): Promise<void> => {
+    tokenStore.set(null);
+    mockAuthStore.setSession(null);
+  },
+  /** GET /auth/me once FastAPI exists; the demo reads the session kept in this browser. */
+  getCurrentUser: async (): Promise<AuthUser | null> => {
+    if (USE_MOCK) return mockAuthStore.sessionUser();
+    if (!tokenStore.get()) return null;
+    try {
+      return await apiClient.get<AuthUser>("/auth/me");
+    } catch {
+      tokenStore.set(null);
+      return null;
+    }
+  },
+  demoCredentials: (role: AuthRole): LoginRequest | null =>
+    USE_MOCK ? mockAuthStore.demoCredentials(role) : null,
+
+  /** Customer profile with saved buses; visitors and operators get an empty guest profile. */
+  me: async (): Promise<Customer> => {
+    if (USE_MOCK) return mockDelay(mockAuthStore.sessionCustomer() ?? GUEST, 0);
+    if (!tokenStore.get()) return GUEST;
+    return apiClient.get<Customer>("/customers/me").catch(() => GUEST);
+  },
   updateProfile: async (
     patch: Partial<Pick<Customer, "full_name" | "email" | "phone">>,
   ): Promise<Customer> => {
-    if (!USE_MOCK) return apiClient.patch("/auth/me", patch);
-    Object.assign(mockCustomer, patch);
-    return mockDelay(mockCustomer);
+    const validated = customerProfileSchema.partial().parse(patch);
+    patch = {
+      ...(validated.full_name !== undefined ? { full_name: validated.full_name } : {}),
+      ...(validated.email !== undefined ? { email: validated.email } : {}),
+      ...(validated.phone !== undefined ? { phone: validated.phone } : {}),
+    };
+    if (!USE_MOCK) return apiClient.patch("/customers/me", patch);
+    return mockDelay(mockAuthStore.updateCustomer(patch) ?? GUEST);
   },
   toggleSavedBus: async (busId: string): Promise<string[]> => {
     if (!USE_MOCK) return apiClient.post(`/customers/me/saved-buses/${busId}/toggle`);
-    const s = mockCustomer.saved_bus_ids;
-    const i = s.indexOf(busId);
-    if (i >= 0) s.splice(i, 1);
-    else s.push(busId);
-    return mockDelay(s, 0);
+    return mockDelay(mockAuthStore.toggleSavedBus(busId), 0);
   },
-  mockSession: (role: UserRole): Session =>
-    role === "operator"
-      ? { role, user_id: "usr-op-1", operator_id: CURRENT_OPERATOR_ID }
-      : { role, user_id: mockCustomer.id },
 };
