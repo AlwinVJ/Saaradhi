@@ -15,6 +15,10 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
   it.each([
+    ["/login/customer", "/login/customer"],
+    ["/login/operator", "/login/operator"],
+    ["/register/customer", "/register/customer"],
+    ["/register/operator", "/register/operator"],
     ["/buses", "/buses/"],
     ["/buses/bus-1", "/buses/$busId"],
     ["/operators/op-1", "/operators/$operatorId"],

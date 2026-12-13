@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Search, SlidersHorizontal, LayoutGrid, List, X } from "lucide-react";
-import { catalogQuery, customerQuery, searchQuery, pageHead } from "@/lib/marketplace";
+import { catalogQuery, searchQuery, pageHead } from "@/lib/marketplace";
 import { boundaries, EmptyState } from "@/components/common/States";
 import { BusCard } from "@/components/buses/BusCard";
 import { Button } from "@/components/ui/button";
@@ -63,10 +63,7 @@ export const Route = createFileRoute("/buses/")({
   validateSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(catalogQuery),
-      context.queryClient.ensureQueryData(customerQuery),
-    ]);
+    await context.queryClient.ensureQueryData(catalogQuery);
     return context.queryClient.ensureQueryData(searchQuery(params(deps)));
   },
   ...boundaries,

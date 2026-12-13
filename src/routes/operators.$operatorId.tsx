@@ -1,12 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BadgeCheck, MapPin, Star } from "lucide-react";
-import { operatorQuery, customerQuery, pageHead } from "@/lib/marketplace";
+import { operatorQuery, pageHead } from "@/lib/marketplace";
 import { boundaries } from "@/components/common/States";
 import { BusCard } from "@/components/buses/BusCard";
 export const Route = createFileRoute("/operators/$operatorId")({
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(customerQuery);
     const data = await context.queryClient.ensureQueryData(operatorQuery(params.operatorId));
     if (!data.operator) throw notFound();
     return data;

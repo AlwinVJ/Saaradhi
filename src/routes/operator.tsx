@@ -7,26 +7,25 @@ import {
   Inbox,
   ArrowLeft,
 } from "lucide-react";
-import { RoleGate } from "@/components/common/RoleGate";
-import { useSession } from "@/hooks/useSession";
-export const Route = createFileRoute("/operator")({ ssr: false, component: OperatorLayout });
+import { requireRole } from "@/auth/guards";
+export const Route = createFileRoute("/operator")({
+  ssr: false,
+  beforeLoad: () => requireRole("operator"),
+  component: OperatorLayout,
+});
 function OperatorLayout() {
-  const { setRole } = useSession();
+  const { user } = Route.useRouteContext();
   return (
-    <RoleGate role="operator">
+    <>
       <div className="border-b bg-primary-soft">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-5">
           <div>
             <p className="section-label">Operator workspace</p>
-            <p className="mt-1 text-sm font-bold">Green Valley Holidays</p>
+            <p className="mt-1 text-sm font-bold">{user.business_name}</p>
           </div>
-          <Link
-            to="/"
-            onClick={() => setRole("customer")}
-            className="flex items-center gap-2 text-xs text-primary"
-          >
+          <Link to="/" className="flex items-center gap-2 text-xs text-primary">
             <ArrowLeft className="size-3" />
-            Customer view
+            Browse Saaradhi
           </Link>
         </div>
       </div>
@@ -54,6 +53,6 @@ function OperatorLayout() {
           <Outlet />
         </div>
       </div>
-    </RoleGate>
+    </>
   );
 }

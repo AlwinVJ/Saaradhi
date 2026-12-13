@@ -12,7 +12,7 @@ import {
   Check,
   ArrowRight,
 } from "lucide-react";
-import { busQuery, catalogQuery, customerQuery, pageHead } from "@/lib/marketplace";
+import { busQuery, catalogQuery, pageHead } from "@/lib/marketplace";
 import { boundaries } from "@/components/common/States";
 import { Button } from "@/components/ui/button";
 import { SaveButton } from "@/components/buses/BusCard";
@@ -25,10 +25,7 @@ export const Route = createFileRoute("/buses/$busId")({
   validateSearch: (s: Record<string, unknown>): { contact?: boolean } =>
     s["contact"] ? { contact: true } : {},
   loader: async ({ context, params }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(catalogQuery),
-      context.queryClient.ensureQueryData(customerQuery),
-    ]);
+    await context.queryClient.ensureQueryData(catalogQuery);
     const bus = await context.queryClient.ensureQueryData(busQuery(params.busId));
     if (!bus) throw notFound();
     return bus;

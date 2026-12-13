@@ -1,3 +1,4 @@
+import { useAuth } from "@/auth/AuthContext";
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -40,6 +41,7 @@ export function initialBusForm(bus?: Bus | undefined): BusFormValues {
 }
 export function BusEditor({ bus }: { bus?: Bus | undefined }) {
   const { data } = useSuspenseQuery(catalogQuery);
+  const { user } = useAuth();
   const [v, setV] = useState(() => initialBusForm(bus));
   const [step, setStep] = useState(0);
   const [custom, setCustom] = useState("");
@@ -59,11 +61,12 @@ export function BusEditor({ bus }: { bus?: Bus | undefined }) {
       setStep(1);
       return;
     }
+    if (!user || user.role !== "operator") return;
     setBusy(true);
     setError("");
     try {
       if (bus) await busService.update(bus.id, v);
-      else await busService.create("op-1", v);
+      else await busService.create(user.operator_id, v);
       await query.invalidateQueries();
       toast.success(bus ? "Bus listing updated" : "Bus listing published");
       void nav({ to: "/operator/buses" });

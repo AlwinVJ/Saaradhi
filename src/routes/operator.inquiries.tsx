@@ -18,14 +18,16 @@ import { INQUIRY_STATUS_LABEL } from "@/constants";
 import { formatINR, fmtDate } from "@/utils/format";
 import type { Inquiry, InquiryStatus } from "@/types";
 export const Route = createFileRoute("/operator/inquiries")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(portalQuery("op-1")),
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(portalQuery(context.user.operator_id)),
   ...boundaries,
   head: () =>
     pageHead("Customer inquiries", "Review trip requests and send customized bus rental offers."),
   component: Inquiries,
 });
 function Inquiries() {
-  const { data } = useSuspenseQuery(portalQuery("op-1"));
+  const { user } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(portalQuery(user.operator_id));
   const [selected, setSelected] = useState<Inquiry | null>(null);
   const [busy, setBusy] = useState(false);
   const q = useQueryClient();
@@ -97,7 +99,7 @@ function Inquiries() {
               try {
                 await chatService.send({
                   conversation_id: selected.conversation_id,
-                  sender_id: "op-1",
+                  sender_id: user.operator_id,
                   sender_role: "operator",
                   kind: "package_offer",
                   body: "Here’s a customized package for your trip.",

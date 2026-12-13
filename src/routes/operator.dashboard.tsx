@@ -6,19 +6,21 @@ import { boundaries } from "@/components/common/States";
 import { Button } from "@/components/ui/button";
 import { fmtDate, formatINR } from "@/utils/format";
 export const Route = createFileRoute("/operator/dashboard")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(portalQuery("op-1")),
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(portalQuery(context.user.operator_id)),
   ...boundaries,
   head: () =>
     pageHead("Operator overview", "Manage your tourist bus fleet, inquiries and upcoming trips."),
   component: Dashboard,
 });
 function Dashboard() {
-  const { data } = useSuspenseQuery(portalQuery("op-1"));
+  const { user } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(portalQuery(user.operator_id));
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="section-label">Welcome back, Joseph</p>
+          <p className="section-label">Welcome back, {user.full_name.split(" ")[0]}</p>
           <h1 className="mt-2 text-3xl">Your fleet at a glance</h1>
         </div>
         <Button asChild>

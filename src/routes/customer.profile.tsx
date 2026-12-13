@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { customerProfileSchema } from "@/auth/authSchemas";
+import { useAuth } from "@/auth/AuthContext";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -15,6 +18,9 @@ function Profile() {
   const { data } = useSuspenseQuery(customerQuery);
   const q = useQueryClient();
   const p = data.profile;
+  const auth = useAuth();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
     <div className="grid gap-8 py-8 md:grid-cols-[1fr_2fr]">
       <div>
@@ -36,14 +42,32 @@ function Profile() {
         className="grid max-w-xl gap-4 rounded-lg border bg-card p-6"
         onSubmit={async (e) => {
           e.preventDefault();
+          setError("");
           const f = new FormData(e.currentTarget);
-          await authService.updateProfile({
-            full_name: String(f.get("name")),
-            email: String(f.get("email")),
-            phone: String(f.get("phone")),
+          const result = customerProfileSchema.safeParse({
+            full_name: f.get("name"),
+            email: f.get("email"),
+            phone: f.get("phone"),
           });
-          await q.invalidateQueries({ queryKey: ["customer"] });
-          toast.success("Profile updated");
+          if (!result.success) {
+            setError(result.error.issues[0]?.message ?? "Check your profile information.");
+            return;
+          }
+          setBusy(true);
+          try {
+            await authService.updateProfile({
+              full_name: String(f.get("name")),
+              email: String(f.get("email")),
+              phone: String(f.get("phone")),
+            });
+            await q.invalidateQueries({ queryKey: ["customer"] });
+            await auth.refreshUser();
+            toast.success("Profile updated");
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not update profile.");
+          } finally {
+            setBusy(false);
+          }
         }}
       >
         <h2 className="font-sans font-bold">Profile information</h2>
@@ -59,7 +83,14 @@ function Profile() {
           Phone
           <input name="phone" required defaultValue={p.phone} />
         </label>
-        <Button className="justify-self-start">Save changes</Button>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <Button disabled={busy} className="justify-self-start">
+          {busy ? "Saving…" : "Save changes"}
+        </Button>
       </form>
     </div>
   );
