@@ -34,6 +34,7 @@ function OperatorLayout() {
           {[
             { to: "/operator/dashboard", label: "Overview", icon: LayoutDashboard },
             { to: "/operator/buses", label: "My fleet", icon: BusFront },
+            { to: "/operator/trips", label: "Manage Trips", icon: CalendarDays },
             { to: "/operator/inquiries", label: "Inquiries", icon: Inbox },
             { to: "/operator/availability", label: "Availability", icon: CalendarDays },
             { to: "/operator/messages", label: "Messages", icon: MessageCircle },

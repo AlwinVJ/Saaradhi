@@ -13,6 +13,8 @@ function Layout() {
         {(
           [
             ["/customer/profile", "Profile"],
+            ["/my-trips", "My Trips"],
+            ["/find-my-trip", "Find My Trip"],
             ["/customer/saved-buses", "Saved buses"],
             ["/customer/inquiries", "Inquiries & bookings"],
             ["/messages", "Conversations"],
