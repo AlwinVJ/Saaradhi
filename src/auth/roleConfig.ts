@@ -16,6 +16,7 @@ export const ROLE_MESSAGES = { customer: "/messages", operator: "/operator/messa
 export const ROLES: readonly AuthRole[] = ["customer", "operator"];
 
 export const PUBLIC_NAV = [
+  { to: "/find-my-trip", label: "Find My Trip" },
   { to: "/buses", label: "Find a bus" },
   { to: "/operators", label: "Our operators" },
 ] as const;
@@ -24,6 +25,7 @@ export const ROLE_NAV = {
   operator: [
     { to: "/operator/dashboard", label: "Dashboard" },
     { to: "/operator/buses", label: "My fleet" },
+    { to: "/operator/trips", label: "Manage Trips" },
     { to: "/operator/inquiries", label: "Inquiries" },
     { to: "/operator/availability", label: "Availability" },
   ],
@@ -31,6 +33,7 @@ export const ROLE_NAV = {
 export const ACCOUNT_NAV = {
   customer: [
     { to: "/customer/profile", label: "My profile" },
+    { to: "/my-trips", label: "My Trips" },
     { to: "/customer/inquiries", label: "Inquiries & bookings" },
     { to: "/customer/saved-buses", label: "Saved buses" },
     { to: "/messages", label: "Messages" },

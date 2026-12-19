@@ -11,12 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CustomerRouteImport } from './routes/customer'
+import { Route as MyTripsRouteImport } from './routes/my-trips'
 import { Route as OperatorRouteImport } from './routes/operator'
 import { Route as BusesIndexRouteImport } from './routes/buses.index'
 import { Route as BusesBusIdRouteImport } from './routes/buses.$busId'
 import { Route as CustomerInquiriesRouteImport } from './routes/customer.inquiries'
 import { Route as CustomerProfileRouteImport } from './routes/customer.profile'
 import { Route as CustomerSavedBusesRouteImport } from './routes/customer.saved-buses'
+import { Route as FindMyTripIndexRouteImport } from './routes/find-my-trip.index'
+import { Route as FindMyTripTripIdRouteImport } from './routes/find-my-trip.$tripId'
 import { Route as LoginCustomerRouteImport } from './routes/login.customer'
 import { Route as LoginOperatorRouteImport } from './routes/login.operator'
 import { Route as MessagesIndexRouteImport } from './routes/messages.index'
@@ -31,7 +34,11 @@ import { Route as RegisterCustomerRouteImport } from './routes/register.customer
 import { Route as RegisterOperatorRouteImport } from './routes/register.operator'
 import { Route as OperatorBusesIndexRouteImport } from './routes/operator.buses.index'
 import { Route as OperatorBusesNewRouteImport } from './routes/operator.buses.new'
+import { Route as OperatorTripsIndexRouteImport } from './routes/operator.trips.index'
+import { Route as OperatorTripsTripIdRouteImport } from './routes/operator.trips.$tripId'
+import { Route as OperatorTripsCreateRouteImport } from './routes/operator.trips.create'
 import { Route as OperatorBusesBusIdEditRouteImport } from './routes/operator.buses.$busId.edit'
+import { Route as OperatorTripsTripIdBookingsRouteImport } from './routes/operator.trips.$tripId_.bookings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +48,11 @@ const IndexRoute = IndexRouteImport.update({
 const CustomerRoute = CustomerRouteImport.update({
   id: '/customer',
   path: '/customer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyTripsRoute = MyTripsRouteImport.update({
+  id: '/my-trips',
+  path: '/my-trips',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OperatorRoute = OperatorRouteImport.update({
@@ -72,6 +84,16 @@ const CustomerSavedBusesRoute = CustomerSavedBusesRouteImport.update({
   id: '/saved-buses',
   path: '/saved-buses',
   getParentRoute: () => CustomerRoute,
+} as any)
+const FindMyTripIndexRoute = FindMyTripIndexRouteImport.update({
+  id: '/find-my-trip/',
+  path: '/find-my-trip/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FindMyTripTripIdRoute = FindMyTripTripIdRouteImport.update({
+  id: '/find-my-trip/$tripId',
+  path: '/find-my-trip/$tripId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LoginCustomerRoute = LoginCustomerRouteImport.update({
   id: '/login/customer',
@@ -143,20 +165,43 @@ const OperatorBusesNewRoute = OperatorBusesNewRouteImport.update({
   path: '/buses/new',
   getParentRoute: () => OperatorRoute,
 } as any)
+const OperatorTripsIndexRoute = OperatorTripsIndexRouteImport.update({
+  id: '/trips/',
+  path: '/trips/',
+  getParentRoute: () => OperatorRoute,
+} as any)
+const OperatorTripsTripIdRoute = OperatorTripsTripIdRouteImport.update({
+  id: '/trips/$tripId',
+  path: '/trips/$tripId',
+  getParentRoute: () => OperatorRoute,
+} as any)
+const OperatorTripsCreateRoute = OperatorTripsCreateRouteImport.update({
+  id: '/trips/create',
+  path: '/trips/create',
+  getParentRoute: () => OperatorRoute,
+} as any)
 const OperatorBusesBusIdEditRoute = OperatorBusesBusIdEditRouteImport.update({
   id: '/buses/$busId/edit',
   path: '/buses/$busId/edit',
   getParentRoute: () => OperatorRoute,
 } as any)
+const OperatorTripsTripIdBookingsRoute =
+  OperatorTripsTripIdBookingsRouteImport.update({
+    id: '/trips/$tripId_/bookings',
+    path: '/trips/$tripId/bookings',
+    getParentRoute: () => OperatorRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/customer': typeof CustomerRouteWithChildren
+  '/my-trips': typeof MyTripsRoute
   '/operator': typeof OperatorRouteWithChildren
   '/buses/$busId': typeof BusesBusIdRoute
   '/customer/inquiries': typeof CustomerInquiriesRoute
   '/customer/profile': typeof CustomerProfileRoute
   '/customer/saved-buses': typeof CustomerSavedBusesRoute
+  '/find-my-trip/$tripId': typeof FindMyTripTripIdRoute
   '/login/customer': typeof LoginCustomerRoute
   '/login/operator': typeof LoginOperatorRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
@@ -168,20 +213,27 @@ export interface FileRoutesByFullPath {
   '/register/customer': typeof RegisterCustomerRoute
   '/register/operator': typeof RegisterOperatorRoute
   '/buses/': typeof BusesIndexRoute
+  '/find-my-trip/': typeof FindMyTripIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/operators/': typeof OperatorsIndexRoute
   '/operator/buses/new': typeof OperatorBusesNewRoute
+  '/operator/trips/$tripId': typeof OperatorTripsTripIdRoute
+  '/operator/trips/create': typeof OperatorTripsCreateRoute
   '/operator/buses/': typeof OperatorBusesIndexRoute
+  '/operator/trips/': typeof OperatorTripsIndexRoute
   '/operator/buses/$busId/edit': typeof OperatorBusesBusIdEditRoute
+  '/operator/trips/$tripId/bookings': typeof OperatorTripsTripIdBookingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/customer': typeof CustomerRouteWithChildren
+  '/my-trips': typeof MyTripsRoute
   '/operator': typeof OperatorRouteWithChildren
   '/buses/$busId': typeof BusesBusIdRoute
   '/customer/inquiries': typeof CustomerInquiriesRoute
   '/customer/profile': typeof CustomerProfileRoute
   '/customer/saved-buses': typeof CustomerSavedBusesRoute
+  '/find-my-trip/$tripId': typeof FindMyTripTripIdRoute
   '/login/customer': typeof LoginCustomerRoute
   '/login/operator': typeof LoginOperatorRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
@@ -193,21 +245,28 @@ export interface FileRoutesByTo {
   '/register/customer': typeof RegisterCustomerRoute
   '/register/operator': typeof RegisterOperatorRoute
   '/buses': typeof BusesIndexRoute
+  '/find-my-trip': typeof FindMyTripIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/operators': typeof OperatorsIndexRoute
   '/operator/buses/new': typeof OperatorBusesNewRoute
+  '/operator/trips/$tripId': typeof OperatorTripsTripIdRoute
+  '/operator/trips/create': typeof OperatorTripsCreateRoute
   '/operator/buses': typeof OperatorBusesIndexRoute
+  '/operator/trips': typeof OperatorTripsIndexRoute
   '/operator/buses/$busId/edit': typeof OperatorBusesBusIdEditRoute
+  '/operator/trips/$tripId/bookings': typeof OperatorTripsTripIdBookingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/customer': typeof CustomerRouteWithChildren
+  '/my-trips': typeof MyTripsRoute
   '/operator': typeof OperatorRouteWithChildren
   '/buses/$busId': typeof BusesBusIdRoute
   '/customer/inquiries': typeof CustomerInquiriesRoute
   '/customer/profile': typeof CustomerProfileRoute
   '/customer/saved-buses': typeof CustomerSavedBusesRoute
+  '/find-my-trip/$tripId': typeof FindMyTripTripIdRoute
   '/login/customer': typeof LoginCustomerRoute
   '/login/operator': typeof LoginOperatorRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
@@ -219,22 +278,29 @@ export interface FileRoutesById {
   '/register/customer': typeof RegisterCustomerRoute
   '/register/operator': typeof RegisterOperatorRoute
   '/buses/': typeof BusesIndexRoute
+  '/find-my-trip/': typeof FindMyTripIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/operators/': typeof OperatorsIndexRoute
   '/operator/buses/new': typeof OperatorBusesNewRoute
+  '/operator/trips/$tripId': typeof OperatorTripsTripIdRoute
+  '/operator/trips/create': typeof OperatorTripsCreateRoute
   '/operator/buses/': typeof OperatorBusesIndexRoute
+  '/operator/trips/': typeof OperatorTripsIndexRoute
   '/operator/buses/$busId/edit': typeof OperatorBusesBusIdEditRoute
+  '/operator/trips/$tripId_/bookings': typeof OperatorTripsTripIdBookingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/customer'
+    | '/my-trips'
     | '/operator'
     | '/buses/$busId'
     | '/customer/inquiries'
     | '/customer/profile'
     | '/customer/saved-buses'
+    | '/find-my-trip/$tripId'
     | '/login/customer'
     | '/login/operator'
     | '/messages/$conversationId'
@@ -246,20 +312,27 @@ export interface FileRouteTypes {
     | '/register/customer'
     | '/register/operator'
     | '/buses/'
+    | '/find-my-trip/'
     | '/messages/'
     | '/operators/'
     | '/operator/buses/new'
+    | '/operator/trips/$tripId'
+    | '/operator/trips/create'
     | '/operator/buses/'
+    | '/operator/trips/'
     | '/operator/buses/$busId/edit'
+    | '/operator/trips/$tripId/bookings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/customer'
+    | '/my-trips'
     | '/operator'
     | '/buses/$busId'
     | '/customer/inquiries'
     | '/customer/profile'
     | '/customer/saved-buses'
+    | '/find-my-trip/$tripId'
     | '/login/customer'
     | '/login/operator'
     | '/messages/$conversationId'
@@ -271,20 +344,27 @@ export interface FileRouteTypes {
     | '/register/customer'
     | '/register/operator'
     | '/buses'
+    | '/find-my-trip'
     | '/messages'
     | '/operators'
     | '/operator/buses/new'
+    | '/operator/trips/$tripId'
+    | '/operator/trips/create'
     | '/operator/buses'
+    | '/operator/trips'
     | '/operator/buses/$busId/edit'
+    | '/operator/trips/$tripId/bookings'
   id:
     | '__root__'
     | '/'
     | '/customer'
+    | '/my-trips'
     | '/operator'
     | '/buses/$busId'
     | '/customer/inquiries'
     | '/customer/profile'
     | '/customer/saved-buses'
+    | '/find-my-trip/$tripId'
     | '/login/customer'
     | '/login/operator'
     | '/messages/$conversationId'
@@ -296,18 +376,25 @@ export interface FileRouteTypes {
     | '/register/customer'
     | '/register/operator'
     | '/buses/'
+    | '/find-my-trip/'
     | '/messages/'
     | '/operators/'
     | '/operator/buses/new'
+    | '/operator/trips/$tripId'
+    | '/operator/trips/create'
     | '/operator/buses/'
+    | '/operator/trips/'
     | '/operator/buses/$busId/edit'
+    | '/operator/trips/$tripId_/bookings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CustomerRoute: typeof CustomerRouteWithChildren
+  MyTripsRoute: typeof MyTripsRoute
   OperatorRoute: typeof OperatorRouteWithChildren
   BusesBusIdRoute: typeof BusesBusIdRoute
+  FindMyTripTripIdRoute: typeof FindMyTripTripIdRoute
   LoginCustomerRoute: typeof LoginCustomerRoute
   LoginOperatorRoute: typeof LoginOperatorRoute
   MessagesConversationIdRoute: typeof MessagesConversationIdRoute
@@ -315,6 +402,7 @@ export interface RootRouteChildren {
   RegisterCustomerRoute: typeof RegisterCustomerRoute
   RegisterOperatorRoute: typeof RegisterOperatorRoute
   BusesIndexRoute: typeof BusesIndexRoute
+  FindMyTripIndexRoute: typeof FindMyTripIndexRoute
   MessagesIndexRoute: typeof MessagesIndexRoute
   OperatorsIndexRoute: typeof OperatorsIndexRoute
 }
@@ -333,6 +421,13 @@ declare module '@tanstack/react-router' {
       path: '/customer'
       fullPath: '/customer'
       preLoaderRoute: typeof CustomerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-trips': {
+      id: '/my-trips'
+      path: '/my-trips'
+      fullPath: '/my-trips'
+      preLoaderRoute: typeof MyTripsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/operator': {
@@ -376,6 +471,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/customer/saved-buses'
       preLoaderRoute: typeof CustomerSavedBusesRouteImport
       parentRoute: typeof CustomerRoute
+    }
+    '/find-my-trip/': {
+      id: '/find-my-trip/'
+      path: '/find-my-trip'
+      fullPath: '/find-my-trip/'
+      preLoaderRoute: typeof FindMyTripIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/find-my-trip/$tripId': {
+      id: '/find-my-trip/$tripId'
+      path: '/find-my-trip/$tripId'
+      fullPath: '/find-my-trip/$tripId'
+      preLoaderRoute: typeof FindMyTripTripIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/login/customer': {
       id: '/login/customer'
@@ -475,11 +584,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OperatorBusesNewRouteImport
       parentRoute: typeof OperatorRoute
     }
+    '/operator/trips/': {
+      id: '/operator/trips/'
+      path: '/trips'
+      fullPath: '/operator/trips/'
+      preLoaderRoute: typeof OperatorTripsIndexRouteImport
+      parentRoute: typeof OperatorRoute
+    }
+    '/operator/trips/$tripId': {
+      id: '/operator/trips/$tripId'
+      path: '/trips/$tripId'
+      fullPath: '/operator/trips/$tripId'
+      preLoaderRoute: typeof OperatorTripsTripIdRouteImport
+      parentRoute: typeof OperatorRoute
+    }
+    '/operator/trips/create': {
+      id: '/operator/trips/create'
+      path: '/trips/create'
+      fullPath: '/operator/trips/create'
+      preLoaderRoute: typeof OperatorTripsCreateRouteImport
+      parentRoute: typeof OperatorRoute
+    }
     '/operator/buses/$busId/edit': {
       id: '/operator/buses/$busId/edit'
       path: '/buses/$busId/edit'
       fullPath: '/operator/buses/$busId/edit'
       preLoaderRoute: typeof OperatorBusesBusIdEditRouteImport
+      parentRoute: typeof OperatorRoute
+    }
+    '/operator/trips/$tripId_/bookings': {
+      id: '/operator/trips/$tripId_/bookings'
+      path: '/trips/$tripId/bookings'
+      fullPath: '/operator/trips/$tripId/bookings'
+      preLoaderRoute: typeof OperatorTripsTripIdBookingsRouteImport
       parentRoute: typeof OperatorRoute
     }
   }
@@ -507,8 +644,12 @@ interface OperatorRouteChildren {
   OperatorInquiriesRoute: typeof OperatorInquiriesRoute
   OperatorMessagesRoute: typeof OperatorMessagesRoute
   OperatorBusesNewRoute: typeof OperatorBusesNewRoute
+  OperatorTripsTripIdRoute: typeof OperatorTripsTripIdRoute
+  OperatorTripsCreateRoute: typeof OperatorTripsCreateRoute
   OperatorBusesIndexRoute: typeof OperatorBusesIndexRoute
+  OperatorTripsIndexRoute: typeof OperatorTripsIndexRoute
   OperatorBusesBusIdEditRoute: typeof OperatorBusesBusIdEditRoute
+  OperatorTripsTripIdBookingsRoute: typeof OperatorTripsTripIdBookingsRoute
 }
 
 const OperatorRouteChildren: OperatorRouteChildren = {
@@ -517,8 +658,12 @@ const OperatorRouteChildren: OperatorRouteChildren = {
   OperatorInquiriesRoute: OperatorInquiriesRoute,
   OperatorMessagesRoute: OperatorMessagesRoute,
   OperatorBusesNewRoute: OperatorBusesNewRoute,
+  OperatorTripsTripIdRoute: OperatorTripsTripIdRoute,
+  OperatorTripsCreateRoute: OperatorTripsCreateRoute,
   OperatorBusesIndexRoute: OperatorBusesIndexRoute,
+  OperatorTripsIndexRoute: OperatorTripsIndexRoute,
   OperatorBusesBusIdEditRoute: OperatorBusesBusIdEditRoute,
+  OperatorTripsTripIdBookingsRoute: OperatorTripsTripIdBookingsRoute,
 }
 
 const OperatorRouteWithChildren = OperatorRoute._addFileChildren(
@@ -528,8 +673,10 @@ const OperatorRouteWithChildren = OperatorRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CustomerRoute: CustomerRouteWithChildren,
+  MyTripsRoute: MyTripsRoute,
   OperatorRoute: OperatorRouteWithChildren,
   BusesBusIdRoute: BusesBusIdRoute,
+  FindMyTripTripIdRoute: FindMyTripTripIdRoute,
   LoginCustomerRoute: LoginCustomerRoute,
   LoginOperatorRoute: LoginOperatorRoute,
   MessagesConversationIdRoute: MessagesConversationIdRoute,
@@ -537,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterCustomerRoute: RegisterCustomerRoute,
   RegisterOperatorRoute: RegisterOperatorRoute,
   BusesIndexRoute: BusesIndexRoute,
+  FindMyTripIndexRoute: FindMyTripIndexRoute,
   MessagesIndexRoute: MessagesIndexRoute,
   OperatorsIndexRoute: OperatorsIndexRoute,
 }

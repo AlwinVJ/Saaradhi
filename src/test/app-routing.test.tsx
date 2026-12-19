@@ -15,6 +15,13 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
   it.each([
+    ["/find-my-trip", "/find-my-trip/"],
+    ["/find-my-trip/trip-1", "/find-my-trip/$tripId"],
+    ["/my-trips", "/my-trips"],
+    ["/operator/trips", "/operator/trips/"],
+    ["/operator/trips/create", "/operator/trips/create"],
+    ["/operator/trips/trip-1", "/operator/trips/$tripId"],
+    ["/operator/trips/trip-1/bookings", "/operator/trips/$tripId_/bookings"],
     ["/login/customer", "/login/customer"],
     ["/login/operator", "/login/operator"],
     ["/register/customer", "/register/customer"],

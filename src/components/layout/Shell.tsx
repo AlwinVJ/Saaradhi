@@ -162,6 +162,7 @@ export function Footer() {
           <p className="mb-5 font-semibold">Explore</p>
           <div className="flex flex-col gap-3 text-sm opacity-80">
             <Link to="/buses">Find tourist buses</Link>
+            <Link to="/find-my-trip">Find My Trip</Link>
             <Link to="/operators">Meet our operators</Link>
             {role !== "operator" && <Link to="/customer/saved-buses">Your saved buses</Link>}
             {role && <Link to={ROLE_MESSAGES[role]}>Messages</Link>}
