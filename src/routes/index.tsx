@@ -37,45 +37,44 @@ function Home() {
   const { data } = useSuspenseQuery(catalogQuery);
   return (
     <>
-      <section className="relative min-h-[390px] bg-primary text-primary-foreground md:min-h-[535px]">
+      <section className="relative min-h-[420px] overflow-hidden bg-primary text-primary-foreground md:min-h-[545px]">
         <img
           src="/images/hero-bus.jpg"
           alt="Luxury Kerala tourist coach on a scenic palm-lined road"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-hero-overlay" />
-        <div className="container-page relative pb-24 pt-8 md:pb-28 md:pt-20">
-          <p className="mb-5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em]">
-            <span className="h-px w-8 bg-accent" />
-            The Right Ride for Every Journey.
+        <div className="container-page relative pb-28 pt-10 md:pb-32 md:pt-20">
+          <p className="mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/95">
+            <span className="h-px w-7 bg-accent" />
+            The Right Ride for Every Journey
           </p>
-          <h1 className="max-w-2xl text-4xl leading-[1.12] sm:text-5xl md:text-6xl">
+          <h1 className="max-w-2xl text-4xl font-semibold leading-[1.1] text-primary-foreground sm:text-5xl md:text-6xl">
             Kerala tourist buses.
             <br />
             <span className="italic">Extraordinary journeys.</span>
           </h1>
-          <p className="mt-4 max-w-lg text-xs leading-6 opacity-90 md:mt-6 md:text-sm md:leading-7">
-            College trips, family getaways, or a celebration on wheels.
-            <br className="hidden sm:block" /> Find the right bus. Meet the operator. Make it your
-            own.
+          <p className="mt-5 max-w-lg text-sm leading-6 text-primary-foreground/95 md:mt-6 md:text-[15px] md:leading-7">
+            College trips, family getaways, or a celebration on wheels. Find the right bus, meet the
+            operator, and make it your own.
           </p>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[10px] md:mt-8 md:gap-6 md:text-xs">
-            <span className="flex items-center gap-2">
-              <BadgeCheck className="size-4" />
+          <div className="mt-6 flex flex-wrap gap-2.5 text-[11px] md:mt-8 md:text-xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-3.5 py-1.5 font-medium text-primary-foreground backdrop-blur-[2px]">
+              <BadgeCheck className="size-3.5 text-primary-foreground/90" />
               Verified operators
             </span>
-            <span className="flex items-center gap-2">
-              <Wallet className="size-4" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-3.5 py-1.5 font-medium text-primary-foreground backdrop-blur-[2px]">
+              <Wallet className="size-3.5 text-primary-foreground/90" />
               Transparent pricing
             </span>
-            <span className="flex items-center gap-2">
-              <MessageCircle className="size-4" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-3.5 py-1.5 font-medium text-primary-foreground backdrop-blur-[2px]">
+              <MessageCircle className="size-3.5 text-primary-foreground/90" />
               Direct conversations
             </span>
           </div>
         </div>
       </section>
-      <div className="container-page relative -mt-20">
+      <div className="container-page relative z-10 -mt-20">
         <SearchForm />
       </div>
       <section className="container-page py-12">
@@ -153,7 +152,7 @@ function Home() {
                 alt={`Tourist bus journeys around ${d.name}`}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-hero-overlay" />
+              <div className="absolute inset-0 bg-card-overlay" />
               <div className="absolute bottom-5 left-5 text-primary-foreground">
                 <h3 className="text-2xl">{d.name}</h3>
                 <p className="mt-1 text-[10px] opacity-90">{d.tagline}</p>

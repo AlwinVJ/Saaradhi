@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { MapPin, CalendarDays, Users, Search, ChevronDown } from "lucide-react";
+import { MapPin, CalendarDays, Users, Search, ChevronDown,SlidersHorizontal,ShieldCheck, } from "lucide-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQuery } from "@/lib/marketplace";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ export function SearchForm() {
   const [more, setMore] = useState(false);
   return (
     <form
-      className="relative rounded-lg bg-card p-5 text-foreground shadow-lift md:p-6"
+      className="relative rounded-2xl border border-border/90 bg-card p-5 text-foreground shadow-lift md:p-7"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -29,14 +29,16 @@ export function SearchForm() {
         });
       }}
     >
-      <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm font-bold">Where’s your next journey?</p>
-        <span className="hidden text-xs text-muted-foreground sm:block">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl font-medium text-foreground md:text-[22px]">
+          Where’s your next journey?
+        </h2>
+        <span className="hidden text-xs font-medium text-foreground/80 sm:block">
           Your group. Your route. Your bus.
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-[1.35fr_1fr_1fr_.7fr_auto]">
-        <label className="search-field col-span-2 md:col-span-1">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_0.95fr_auto]">
+        <label className="search-field sm:col-span-2 lg:col-span-1">
           <span>
             <MapPin />
             Pickup location
@@ -53,14 +55,14 @@ export function SearchForm() {
             <CalendarDays />
             Departure
           </span>
-          <input type="date" name="start" min={toISODate(new Date())} aria-label="Departure date" />
+          <input type="date" name="start" min={toISODate(new Date())} aria-label="Departure date" className="cursor-pointer" />
         </label>
         <label className="search-field">
           <span>
             <CalendarDays />
             Return
           </span>
-          <input type="date" name="end" min={toISODate(new Date())} aria-label="Return date" />
+          <input type="date" name="end" min={toISODate(new Date())} aria-label="Return date" className="cursor-pointer" />
         </label>
         <label className="search-field">
           <span>
@@ -77,21 +79,25 @@ export function SearchForm() {
           Search buses
         </Button>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4 ">
         <Button
           type="button"
           variant="link"
-          className="h-auto p-0 text-xs text-muted-foreground"
+          aria-expanded={more}
+          className="h-auto gap-2 p-0 text-xs font-semibold text-foreground/85 no-underline hover:text-primary hover:no-underline"
           onClick={() => setMore(!more)}
         >
+          <SlidersHorizontal className="size-3.5" />
+
           Budget & bus category
-          <ChevronDown />
+          <ChevronDown className={`size-3.5 transition-transform ${more ? "rotate-180" : ""}`} />
         </Button>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ShieldCheck className="size-3.5" />
           No booking fees. Talk directly to operators.
         </span>
       </div>
-      <div className={more ? "mt-4 grid gap-4 sm:grid-cols-2" : "hidden"}>
+      <div className={more ? "mt-4 grid gap-4 border-t border-border/60 pt-4 sm:grid-cols-2" : "hidden"}>
         <label className="field">
           Maximum budget / day (₹)
           <input name="budget" type="number" min="0" placeholder="Any budget" />
